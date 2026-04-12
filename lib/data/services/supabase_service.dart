@@ -1,7 +1,10 @@
 import 'dart:io';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/constants/app_constants.dart';
+import '../models/comment_model.dart';
 import '../models/post_model.dart';
+import '../models/suvarnam_info_model.dart';
+import '../models/center_model.dart';
 
 class SupabaseService {
   final SupabaseClient client = Supabase.instance.client;
@@ -78,6 +81,81 @@ class SupabaseService {
         print('Warning: Failed to gracefully delete media $e');
       }
     }
+  }
+
+  // --- Comment Methods ---
+
+  Future<List<CommentModel>> fetchComments(String postId) async {
+    final response = await client
+        .from('comments')
+        .select('*, users(name, avatar_url)')
+        .eq('post_id', postId)
+        .order('created_at', ascending: true);
+    return (response as List).map((json) => CommentModel.fromJson(json)).toList();
+  }
+
+  Future<CommentModel> addComment(String postId, String content) async {
+    final userId = client.auth.currentUser!.id;
+
+    // 1. Insert comment
+    final response = await client
+        .from('comments')
+        .insert({'post_id': postId, 'user_id': userId, 'content': content})
+        .select('*, users(name, avatar_url)')
+        .single();
+
+    // 2. Increment comment_count on the post
+    await client.rpc('increment_comment_count', params: {'p_post_id': postId});
+
+    return CommentModel.fromJson(response);
+  }
+
+  Future<void> deleteComment(String commentId, String postId) async {
+    await client.from('comments').delete().eq('id', commentId);
+    await client.rpc('decrement_comment_count', params: {'p_post_id': postId});
+  }
+
+  // --- Centers Methods ---
+
+  Future<List<CenterModel>> fetchCenters() async {
+    final response = await client
+        .from('centers')
+        .select()
+        .order('name', ascending: true);
+    return (response as List).map((json) => CenterModel.fromJson(json)).toList();
+  }
+
+  // --- Suvarnam Info Methods ---
+
+  Future<List<SuvarnamInfoModel>> fetchSuvarnamInfo() async {
+    final response = await client
+        .from('suvarnam_info')
+        .select()
+        .order('created_at', ascending: false);
+    return (response as List).map((json) => SuvarnamInfoModel.fromJson(json)).toList();
+  }
+
+  Future<SuvarnamInfoModel> addSuvarnamInfo(SuvarnamInfoModel info) async {
+    final response = await client
+        .from('suvarnam_info')
+        .insert(info.toJson())
+        .select()
+        .single();
+    return SuvarnamInfoModel.fromJson(response);
+  }
+
+  Future<SuvarnamInfoModel> updateSuvarnamInfo(SuvarnamInfoModel info) async {
+    final response = await client
+        .from('suvarnam_info')
+        .update(info.toJson())
+        .eq('id', info.id)
+        .select()
+        .single();
+    return SuvarnamInfoModel.fromJson(response);
+  }
+
+  Future<void> deleteSuvarnamInfo(String id) async {
+    await client.from('suvarnam_info').delete().eq('id', id);
   }
 
   // --- Storage Methods ---

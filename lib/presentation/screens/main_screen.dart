@@ -4,6 +4,7 @@ import '../controllers/nav_controller.dart';
 import 'home/home_screen.dart';
 import 'create/create_post_screen.dart';
 import 'profile/profile_screen.dart';
+import 'suvarnam/suvarnam_info_screen.dart';
 
 class MainScreen extends StatelessWidget {
   MainScreen({super.key});
@@ -13,7 +14,7 @@ class MainScreen extends StatelessWidget {
   final List<Widget> _screens = [
     const HomeScreen(),
     const CreatePostScreen(),
-    const Scaffold(body: Center(child: Text('Suvarnam'))),
+    const SuvarnamInfoScreen(),
     const ProfileScreen(),
   ];
 

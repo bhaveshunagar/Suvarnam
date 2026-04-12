@@ -14,6 +14,9 @@ class PostModel {
   final int likeCount;
   final bool isLikedByMe;
 
+  // Comments system
+  final int commentCount;
+
   PostModel({
     required this.id,
     required this.userId,
@@ -25,6 +28,7 @@ class PostModel {
     this.userAvatarUrl,
     this.likeCount = 0,
     this.isLikedByMe = false,
+    this.commentCount = 0,
   });
 
   factory PostModel.fromJson(Map<String, dynamic> json, {String? currentUserId}) {
@@ -46,6 +50,7 @@ class PostModel {
       userAvatarUrl: userData?['avatar_url'],
       likeCount: json['like_count'] ?? 0,
       isLikedByMe: isLiked,
+      commentCount: json['comment_count'] ?? 0,
     );
   }
 
@@ -62,6 +67,7 @@ class PostModel {
   PostModel copyWith({
     int? likeCount,
     bool? isLikedByMe,
+    int? commentCount,
   }) {
     return PostModel(
       id: id,
@@ -74,6 +80,7 @@ class PostModel {
       userAvatarUrl: userAvatarUrl,
       likeCount: likeCount ?? this.likeCount,
       isLikedByMe: isLikedByMe ?? this.isLikedByMe,
+      commentCount: commentCount ?? this.commentCount,
     );
   }
 }

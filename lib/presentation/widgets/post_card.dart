@@ -6,7 +6,9 @@ import '../../data/models/post_model.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/post_controller.dart';
 import '../controllers/like_controller.dart';
+import '../controllers/comment_controller.dart';
 import '../../../core/constants/app_colors.dart';
+import 'comments_bottom_sheet.dart';
 
 class PostCard extends StatelessWidget {
   final PostModel post;
@@ -119,6 +121,12 @@ class PostCard extends StatelessWidget {
                   color: post.isLikedByMe ? Colors.red : null,
                 ),
               ),
+              // Comment Button
+              IconButton(
+                onPressed: () => _openComments(context),
+                icon: const Icon(Icons.chat_bubble_outline),
+                tooltip: 'Comments',
+              ),
               IconButton(
                 onPressed: () {
                   String shareText = 'Check out this post on Suvarnams!\n\n';
@@ -149,8 +157,8 @@ class PostCard extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
-                
-                // Username + Caption inline
+
+                // Caption
                 if (post.content != null && post.content!.isNotEmpty)
                   RichText(
                     text: TextSpan(
@@ -165,7 +173,18 @@ class PostCard extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: 6),
-                
+
+                // Comment count link
+                if (post.commentCount > 0)
+                  GestureDetector(
+                    onTap: () => _openComments(context),
+                    child: Text(
+                      'View all ${post.commentCount} comment${post.commentCount == 1 ? '' : 's'}',
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                    ),
+                  ),
+                const SizedBox(height: 6),
+
                 // Timestamp
                 Text(
                   _timeAgo(post.createdAt),
@@ -195,6 +214,15 @@ class PostCard extends StatelessWidget {
     } else {
       return 'Just now';
     }
+  }
+
+  void _openComments(BuildContext context) {
+    Get.find<CommentController>().loadComments(post.id);
+    Get.bottomSheet(
+      CommentsBottomSheet(postId: post.id),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+    );
   }
 
   void _showDeleteDialog(BuildContext context) {
